@@ -295,7 +295,7 @@ def extract_base_domain(pages_df: pd.DataFrame, default: str = "https://example.
 
 
 def extract_brand_tokens(domain_str: str) -> set:
-    """Extracts brand root name and tokens from the domain (e.g. airaindia.com -> {'aira', 'india', 'airaindia'})."""
+    """Extracts brand root name and tokens from the domain (e.g. example.com -> {'example'})."""
     parsed = urllib.parse.urlparse(domain_str if domain_str.startswith('http') else 'https://' + domain_str)
     netloc = parsed.netloc.lower()
     netloc = re.sub(r'^www\.', '', netloc)
@@ -636,7 +636,7 @@ def generate_ai_seo_action_plan(
             f"BRAND NAMES & TERMS: {', '.join(brand_tokens)}\n\n"
             f"ACTUAL PAGES EXISTING ON THIS WEBSITE:\n{pages_prompt_text}\n\n"
             "STRICT TARGET PAGE & METADATA RULES:\n"
-            "1. BRAND QUERIES: If a query is for the company brand (e.g. 'aira', 'aira euro', 'aira valves', 'company name'), "
+            "1. BRAND QUERIES: If a query is for the company brand (e.g. 'brand name', 'company name'), "
             f"the target_page MUST ALWAYS be the Homepage ('{homepage_url}'). Brand queries MUST NOT be assigned to blog posts!\n"
             "2. COMMERCIAL / PRODUCT QUERIES: Pick the most specific product/solution page from the ACTUAL PAGES list above. "
             f"DO NOT assign commercial queries to a blog post if a product page exists. If no existing page exists, recommend a clean URL like '{base_domain}/products/{{slug}}'.\n"
@@ -950,9 +950,9 @@ def export_action_plan_to_docx(df: pd.DataFrame, base_domain: str = "") -> bytes
 def generate_sample_gsc_data() -> Dict[str, pd.DataFrame]:
     """Generates a realistic sample GSC dataset for quick testing and demonstration."""
     sample_queries = [
-        ("aira", 107, 5818, 0.0184, 3.4),
-        ("aira euro", 96, 628, 0.1529, 1.1),
-        ("aira valves", 88, 445, 0.1978, 1.2),
+        ("demo brand store", 107, 5818, 0.0184, 3.4),
+        ("demo products online", 96, 628, 0.1529, 1.1),
+        ("demo official equipment", 88, 445, 0.1978, 1.2),
         ("wafer type butterfly valve", 0, 434, 0.0000, 1.1),
         ("knife edge gate valve", 2, 379, 0.0053, 1.1),
         ("best industrial valves", 1420, 18500, 0.0768, 4.2),
@@ -971,25 +971,25 @@ def generate_sample_gsc_data() -> Dict[str, pd.DataFrame]:
         ("valve torque calculation formula", 55, 18200, 0.0030, 68.4),
         ("industrial piping flange dimensions table", 42, 22400, 0.0019, 74.2),
         ("severe service slurry gate valves", 38, 14500, 0.0026, 62.1),
-        ("top valve suppliers in gujarat", 520, 2400, 0.2167, 1.8),
+        ("top valve suppliers online", 520, 2400, 0.2167, 1.8),
         ("industrial automation equipment", 410, 28000, 0.0146, 2.8),
         ("flanged ball valve dimensions", 380, 19500, 0.0195, 2.9),
-        ("where to buy actuated valves in india", 190, 4200, 0.0452, 8.4),
+        ("where to buy actuated valves", 190, 4200, 0.0452, 8.4),
         ("when to replace valve gland packing", 115, 3900, 0.0295, 9.6),
     ]
     df_q = pd.DataFrame(sample_queries, columns=['query', 'clicks', 'impressions', 'ctr', 'position'])
 
     sample_pages = [
-        ("https://www.airaindia.com/", 2450, 32400, 0.0756, 1.4),
-        ("https://www.airaindia.com/products/", 1120, 18200, 0.0615, 3.2),
-        ("https://www.airaindia.com/double-off-set-disc-wafer-type-butterfly-valve/", 420, 8900, 0.0472, 1.8),
-        ("https://www.airaindia.com/knife-edge-gate-valve/", 380, 7400, 0.0514, 1.6),
-        ("https://www.airaindia.com/blog/aira-make-piston-valve/", 95, 3200, 0.0297, 8.4),
-        ("https://www.airaindia.com/blog/best-control-valves-manufactured-by-aira-euro/", 60, 2800, 0.0214, 9.1),
-        ("https://www.airaindia.com/blog/aira-valves-in-textile-industry/", 45, 1900, 0.0237, 10.4),
-        ("https://www.airaindia.com/technical-specs/valve-torque-calculator", 85, 34500, 0.0025, 65.4),
-        ("https://www.airaindia.com/about-us", 650, 4200, 0.1548, 1.4),
-        ("https://www.airaindia.com/contact-us", 420, 3100, 0.1355, 1.6),
+        ("https://demo-ecommerce.store/", 2450, 32400, 0.0756, 1.4),
+        ("https://demo-ecommerce.store/products/", 1120, 18200, 0.0615, 3.2),
+        ("https://demo-ecommerce.store/double-off-set-disc-wafer-type-butterfly-valve/", 420, 8900, 0.0472, 1.8),
+        ("https://demo-ecommerce.store/knife-edge-gate-valve/", 380, 7400, 0.0514, 1.6),
+        ("https://demo-ecommerce.store/blog/industrial-piston-valves/", 95, 3200, 0.0297, 8.4),
+        ("https://demo-ecommerce.store/blog/best-control-valves-guide/", 60, 2800, 0.0214, 9.1),
+        ("https://demo-ecommerce.store/blog/valves-in-textile-industry/", 45, 1900, 0.0237, 10.4),
+        ("https://demo-ecommerce.store/technical-specs/valve-torque-calculator", 85, 34500, 0.0025, 65.4),
+        ("https://demo-ecommerce.store/about-us", 650, 4200, 0.1548, 1.4),
+        ("https://demo-ecommerce.store/contact-us", 420, 3100, 0.1355, 1.6),
     ]
     df_p = pd.DataFrame(sample_pages, columns=['page', 'clicks', 'impressions', 'ctr', 'position'])
 
@@ -1086,10 +1086,9 @@ def render_advance_gsc_analysis_page(standalone_header: bool = True, show_connec
             conn_container = st.container()
 
         with conn_container:
-            tab_conn_oauth, tab_conn_upload, tab_conn_sample = st.tabs([
+            tab_conn_oauth, tab_conn_upload = st.tabs([
                 "🔑 Live Google OAuth (GSC + GA4 Direct API)",
-                "📤 Upload GSC Export (ZIP or CSV)",
-                "🧪 Interactive Demo (Industrial Sample Data)"
+                "📤 Upload GSC Export (ZIP or CSV)"
             ])
 
             # TAB A: Live Google OAuth
@@ -1221,7 +1220,7 @@ def render_advance_gsc_analysis_page(standalone_header: bool = True, show_connec
                         except Exception as e_url:
                             st.warning(f"OAuth URL initialization notice: {e_url}")
                     else:
-                        st.info("💡 Google OAuth credentials not found. Configure them above, or use the **'📤 Upload GSC Export'** or **'🧪 Interactive Demo'** tabs right now!")
+                        st.info("💡 Google OAuth credentials not found. Configure them above, or use the **'📤 Upload GSC Export'** tab right now!")
 
             # TAB B: Manual CSV / ZIP Upload
             with tab_conn_upload:
@@ -1237,17 +1236,7 @@ def render_advance_gsc_analysis_page(standalone_header: bool = True, show_connec
                     st.markdown("<div style='margin-top: 28px;'></div>", unsafe_allow_html=True)
                     st.caption("Upload Queries.csv directly or the full ZIP file from GSC. If you have a GA4 landing page export, you can analyze both.")
 
-            # TAB C: Interactive Demo
-            with tab_conn_sample:
-                st.markdown("""
-                <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(139, 92, 246, 0.3); border-radius: 12px; padding: 1.2rem; margin-bottom: 0.8rem;">
-                    <div style="font-weight: 800; color: #C4B5FD; font-size: 1rem; margin-bottom: 4px;">🧪 Industrial Demo Dataset (GSC + GA4 Combined)</div>
-                    <div style="color: #94A3B8; font-size: 0.85rem; line-height: 1.5;">
-                        Instantly explore all 15 analytical modules, 30-Day Future SEO Roadmap, Money Pages, Traffic Leaks, Mobile UX checks, and AI Citation Trackers using pre-configured industrial data.
-                    </div>
-                </div>
-                """, unsafe_allow_html=True)
-                load_sample = st.button("🧪 Load Full GSC + GA4 Industrial Demo", use_container_width=True, key="btn_load_sample_full")
+        load_sample = False
 
     csv_files = {}
 
@@ -1271,13 +1260,14 @@ def render_advance_gsc_analysis_page(standalone_header: bool = True, show_connec
             st.error(f"❌ Error processing file: {str(e)}")
             st.info("💡 Please make sure the file is directly exported from Google Search Console.")
             return
-    elif load_sample or st.session_state.get("gsc_use_sample"):
+    elif load_sample:
         st.session_state["gsc_use_sample"] = True
+        st.session_state["is_demo_mode"] = True
         csv_files = generate_sample_gsc_data()
         st.session_state["gsc_cached_data"] = csv_files
         if "ga4_cached_data" not in st.session_state or not st.session_state["ga4_cached_data"].get("has_ga4"):
-            st.session_state["ga4_cached_data"] = generate_sample_ga4_datasets("airaindia.com", csv_files.get("pages"))
-        st.info("ℹ️ Currently displaying **Sample Industrial GSC + GA4 Demo Dataset**. Connect your live Google Account above anytime.")
+            st.session_state["ga4_cached_data"] = generate_sample_ga4_datasets("demo-ecommerce.store", csv_files.get("pages"))
+        st.info("ℹ️ Currently displaying **Sample Demo Dataset**. Connect your live Google Account above anytime.")
     elif "gsc_cached_data" in st.session_state:
         csv_files = st.session_state["gsc_cached_data"]
     else:

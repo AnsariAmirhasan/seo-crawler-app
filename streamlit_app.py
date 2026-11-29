@@ -26,6 +26,16 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+# Clean session initialization: Ensure fresh sessions never pre-load stale mock/demo data
+if "_app_session_initialized" not in st.session_state:
+    st.session_state["_app_session_initialized"] = True
+    for _k in [
+        "master_dataset", "gsc_cached_data", "ga4_cached_data",
+        "gsc_use_sample", "gsc_target_domain", "gsc_ai_action_plan",
+        "gsc_manual_page_overrides", "is_demo_mode"
+    ]:
+        st.session_state.pop(_k, None)
+
 import re
 from datetime import datetime
 import pandas as pd
@@ -609,6 +619,28 @@ with st.sidebar:
         index=0,
         label_visibility="collapsed"
     )
+
+    # Auto-clear demo data if user switches between tools
+    if st.session_state.get("_last_selected_tool") != selected_tool:
+        if st.session_state.get("is_demo_mode") or (st.session_state.get("master_dataset") and st.session_state["master_dataset"].get("is_mock")):
+            for _k in [
+                "master_dataset", "gsc_cached_data", "ga4_cached_data",
+                "gsc_use_sample", "gsc_target_domain", "gsc_ai_action_plan",
+                "gsc_manual_page_overrides", "is_demo_mode", "hud_toggle_reconnect"
+            ]:
+                st.session_state.pop(_k, None)
+        st.session_state["_last_selected_tool"] = selected_tool
+
+    if st.session_state.get("is_demo_mode") or (st.session_state.get("master_dataset") and st.session_state["master_dataset"].get("is_mock")):
+        st.markdown("<div style='margin-top: 10px;'></div>", unsafe_allow_html=True)
+        if st.button("🧹 Clear Demo Dataset", use_container_width=True, type="secondary", key="sidebar_clear_demo_btn"):
+            for _k in [
+                "master_dataset", "gsc_cached_data", "ga4_cached_data",
+                "gsc_use_sample", "gsc_target_domain", "gsc_ai_action_plan",
+                "gsc_manual_page_overrides", "is_demo_mode", "hud_toggle_reconnect"
+            ]:
+                st.session_state.pop(_k, None)
+            st.rerun()
 
     st.markdown("""
     <div style="background: linear-gradient(145deg, rgba(9, 16, 32, 0.92) 0%, rgba(6, 11, 24, 0.98) 100%); border: 1px solid rgba(0, 240, 255, 0.22); border-radius: 12px; padding: 1rem; margin-top: 1.2rem; box-shadow: 0 8px 24px rgba(0,0,0,0.6); position: relative; overflow: hidden;">

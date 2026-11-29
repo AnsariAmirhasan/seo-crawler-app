@@ -484,7 +484,7 @@ def generate_sample_ga4_datasets(domain_name: str, pages_df: pd.DataFrame = None
     """
     base_clean = domain_name.strip("/").replace("https://", "").replace("http://", "").replace("www.", "")
     if not base_clean:
-        base_clean = "airaindia.com"
+        base_clean = "demo-ecommerce.store"
 
     sample_landing_records = [
         {
@@ -556,7 +556,7 @@ def generate_sample_ga4_datasets(domain_name: str, pages_df: pd.DataFrame = None
             "conversions_delta_pct": 16.7
         },
         {
-            "norm_path": "/blog/aira-make-piston-valve/",
+            "norm_path": "/blog/industrial-piston-valve-guide/",
             "sessions": 480,
             "totalUsers": 450,
             "engagedSessions": 154,
@@ -573,7 +573,7 @@ def generate_sample_ga4_datasets(domain_name: str, pages_df: pd.DataFrame = None
             "conversions_delta_pct": -100.0
         },
         {
-            "norm_path": "/blog/best-control-valves-manufactured-by-aira-euro/",
+            "norm_path": "/blog/best-control-valves-guide/",
             "sessions": 620,
             "totalUsers": 580,
             "engagedSessions": 465,
@@ -607,7 +607,7 @@ def generate_sample_ga4_datasets(domain_name: str, pages_df: pd.DataFrame = None
             "conversions_delta_pct": 33.3
         },
         {
-            "norm_path": "/blog/aira-valves-in-textile-industry/",
+            "norm_path": "/blog/valves-in-textile-industry/",
             "sessions": 290,
             "totalUsers": 270,
             "engagedSessions": 110,
@@ -663,7 +663,7 @@ def generate_sample_ga4_datasets(domain_name: str, pages_df: pd.DataFrame = None
             "has_mobile_ux_alert": False
         },
         {
-            "norm_path": "/blog/aira-make-piston-valve/",
+            "norm_path": "/blog/industrial-piston-valve-guide/",
             "mobile_sessions": 310,
             "desktop_sessions": 160,
             "mobile_engagement_rate": 0.22,  # Mobile UX Alert

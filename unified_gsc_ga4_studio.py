@@ -642,60 +642,57 @@ def add_insight_to_task_board(task_title: str, target_url: str, priority: str, i
 
 def load_complete_industrial_demo():
     """
-    Loads unified, comprehensive industrial GSC + GA4 demo dataset and
-    populates ALL session state keys so that every tab (15-Tab suite,
-    Future Roadmap, Money Pages, Striking Distance, Cannibalization,
-    Revenue Simulator, etc.) is immediately fully populated without any
-    re-authentication prompts.
+    Loads a clean, generic preview demo dataset for demonstration purposes.
+    Populates session state keys in temporary preview mode so the user can test the UI.
     """
     demo_queries = pd.DataFrame([
         # Striking Distance (Pos 8-20, high impressions)
-        {"query": "cpvc butterfly valve price list", "page": "https://www.airaindia.com/product/cpvc-butterfly-valve/", "clicks": 115, "impressions": 12500, "ctr": 0.0092, "position": 9.4, "prev_clicks": 90, "prev_impressions": 11000},
-        {"query": "motorized ball valve 2 inch", "page": "https://www.airaindia.com/product/electrical-actuator-operated-valve/", "clicks": 88, "impressions": 9800, "ctr": 0.0090, "position": 11.2, "prev_clicks": 70, "prev_impressions": 8500},
-        {"query": "flanged ball valve dimensions chart", "page": "https://www.airaindia.com/product-category/ball-valve/", "clicks": 74, "impressions": 8400, "ctr": 0.0088, "position": 13.5, "prev_clicks": 60, "prev_impressions": 7200},
-        {"query": "pvc non return valve suppliers", "page": "https://www.airaindia.com/product-category/non-return-valve/", "clicks": 62, "impressions": 7600, "ctr": 0.0081, "position": 14.8, "prev_clicks": 55, "prev_impressions": 6900},
-        {"query": "high pressure solenoid valve india", "page": "https://www.airaindia.com/product-category/solenoid-valve/", "clicks": 54, "impressions": 6900, "ctr": 0.0078, "position": 12.1, "prev_clicks": 45, "prev_impressions": 6100},
-        {"query": "knife gate valve installation guide", "page": "https://www.airaindia.com/knife-edge-gate-valve/", "clicks": 450, "impressions": 12600, "ctr": 0.0357, "position": 12.4, "prev_clicks": 380, "prev_impressions": 10500},
-        {"query": "pneumatic actuator vs electric actuator", "page": "https://www.airaindia.com/product/pneumatic-actuator-butterfly-valve/", "clicks": 320, "impressions": 11400, "ctr": 0.0281, "position": 14.2, "prev_clicks": 270, "prev_impressions": 9900},
-        {"query": "ansi 150 valve pressure ratings", "page": "https://www.airaindia.com/technical-specs/valve-torque-calculator", "clicks": 180, "impressions": 15400, "ctr": 0.0117, "position": 18.2, "prev_clicks": 150, "prev_impressions": 13200},
-        {"query": "high temperature butterfly valve specs", "page": "https://www.airaindia.com/double-off-set-disc-wafer-type-butterfly-valve/", "clicks": 140, "impressions": 16800, "ctr": 0.0083, "position": 21.4, "prev_clicks": 120, "prev_impressions": 14500},
+        {"query": "cpvc butterfly valve price list", "page": "https://demo-ecommerce.store/product/cpvc-butterfly-valve/", "clicks": 115, "impressions": 12500, "ctr": 0.0092, "position": 9.4, "prev_clicks": 90, "prev_impressions": 11000},
+        {"query": "motorized ball valve 2 inch", "page": "https://demo-ecommerce.store/product/electrical-actuator-operated-valve/", "clicks": 88, "impressions": 9800, "ctr": 0.0090, "position": 11.2, "prev_clicks": 70, "prev_impressions": 8500},
+        {"query": "flanged ball valve dimensions chart", "page": "https://demo-ecommerce.store/product-category/ball-valve/", "clicks": 74, "impressions": 8400, "ctr": 0.0088, "position": 13.5, "prev_clicks": 60, "prev_impressions": 7200},
+        {"query": "pvc non return valve suppliers", "page": "https://demo-ecommerce.store/product-category/non-return-valve/", "clicks": 62, "impressions": 7600, "ctr": 0.0081, "position": 14.8, "prev_clicks": 55, "prev_impressions": 6900},
+        {"query": "high pressure solenoid valve online", "page": "https://demo-ecommerce.store/product-category/solenoid-valve/", "clicks": 54, "impressions": 6900, "ctr": 0.0078, "position": 12.1, "prev_clicks": 45, "prev_impressions": 6100},
+        {"query": "knife gate valve installation guide", "page": "https://demo-ecommerce.store/knife-edge-gate-valve/", "clicks": 450, "impressions": 12600, "ctr": 0.0357, "position": 12.4, "prev_clicks": 380, "prev_impressions": 10500},
+        {"query": "pneumatic actuator vs electric actuator", "page": "https://demo-ecommerce.store/product/pneumatic-actuator-butterfly-valve/", "clicks": 320, "impressions": 11400, "ctr": 0.0281, "position": 14.2, "prev_clicks": 270, "prev_impressions": 9900},
+        {"query": "ansi 150 valve pressure ratings", "page": "https://demo-ecommerce.store/technical-specs/valve-torque-calculator", "clicks": 180, "impressions": 15400, "ctr": 0.0117, "position": 18.2, "prev_clicks": 150, "prev_impressions": 13200},
+        {"query": "high temperature butterfly valve specs", "page": "https://demo-ecommerce.store/double-off-set-disc-wafer-type-butterfly-valve/", "clicks": 140, "impressions": 16800, "ctr": 0.0083, "position": 21.4, "prev_clicks": 120, "prev_impressions": 14500},
 
         # CTR Opportunities (Pos <= 5, CTR < Expected Benchmark)
-        {"query": "industrial valves manufacturer", "page": "https://www.airaindia.com/", "clicks": 48, "impressions": 7800, "ctr": 0.0062, "position": 3.2, "prev_clicks": 42, "prev_impressions": 7200},
-        {"query": "upvc valve supplier in india", "page": "https://www.airaindia.com/", "clicks": 32, "impressions": 5400, "ctr": 0.0059, "position": 2.8, "prev_clicks": 30, "prev_impressions": 5100},
-        {"query": "pneumatic actuator butterfly valve", "page": "https://www.airaindia.com/product/pneumatic-actuator-butterfly-valve/", "clicks": 25, "impressions": 4200, "ctr": 0.0060, "position": 4.1, "prev_clicks": 22, "prev_impressions": 3900},
-        {"query": "best industrial valves", "page": "https://www.airaindia.com/products/", "clicks": 1420, "impressions": 18500, "ctr": 0.0768, "position": 4.2, "prev_clicks": 1250, "prev_impressions": 17200},
-        {"query": "electric actuator valve manufacturer", "page": "https://www.airaindia.com/product/electrical-actuator-operated-valve/", "clicks": 980, "impressions": 14200, "ctr": 0.0690, "position": 3.8, "prev_clicks": 860, "prev_impressions": 13100},
+        {"query": "industrial valves manufacturer", "page": "https://demo-ecommerce.store/", "clicks": 48, "impressions": 7800, "ctr": 0.0062, "position": 3.2, "prev_clicks": 42, "prev_impressions": 7200},
+        {"query": "upvc valve supplier online", "page": "https://demo-ecommerce.store/", "clicks": 32, "impressions": 5400, "ctr": 0.0059, "position": 2.8, "prev_clicks": 30, "prev_impressions": 5100},
+        {"query": "pneumatic actuator butterfly valve", "page": "https://demo-ecommerce.store/product/pneumatic-actuator-butterfly-valve/", "clicks": 25, "impressions": 4200, "ctr": 0.0060, "position": 4.1, "prev_clicks": 22, "prev_impressions": 3900},
+        {"query": "best industrial valves", "page": "https://demo-ecommerce.store/products/", "clicks": 1420, "impressions": 18500, "ctr": 0.0768, "position": 4.2, "prev_clicks": 1250, "prev_impressions": 17200},
+        {"query": "electric actuator valve manufacturer", "page": "https://demo-ecommerce.store/product/electrical-actuator-operated-valve/", "clicks": 980, "impressions": 14200, "ctr": 0.0690, "position": 3.8, "prev_clicks": 860, "prev_impressions": 13100},
 
         # Cannibalization (Multiple URLs splitting exact query)
-        {"query": "upvc butterfly valve manufacturer", "page": "https://www.airaindia.com/product/cpvc-butterfly-valve/", "clicks": 90, "impressions": 4600, "ctr": 0.0195, "position": 5.8, "prev_clicks": 85, "prev_impressions": 4200},
-        {"query": "upvc butterfly valve manufacturer", "page": "https://www.airaindia.com/products/", "clicks": 45, "impressions": 3800, "ctr": 0.0118, "position": 7.4, "prev_clicks": 40, "prev_impressions": 3400},
-        {"query": "upvc butterfly valve manufacturer", "page": "https://www.airaindia.com/", "clicks": 12, "impressions": 2100, "ctr": 0.0057, "position": 12.2, "prev_clicks": 10, "prev_impressions": 1900},
+        {"query": "upvc butterfly valve manufacturer", "page": "https://demo-ecommerce.store/product/cpvc-butterfly-valve/", "clicks": 90, "impressions": 4600, "ctr": 0.0195, "position": 5.8, "prev_clicks": 85, "prev_impressions": 4200},
+        {"query": "upvc butterfly valve manufacturer", "page": "https://demo-ecommerce.store/products/", "clicks": 45, "impressions": 3800, "ctr": 0.0118, "position": 7.4, "prev_clicks": 40, "prev_impressions": 3400},
+        {"query": "upvc butterfly valve manufacturer", "page": "https://demo-ecommerce.store/", "clicks": 12, "impressions": 2100, "ctr": 0.0057, "position": 12.2, "prev_clicks": 10, "prev_impressions": 1900},
 
         # Questions & Informational Queries
-        {"query": "how does a knife gate valve work", "page": "https://www.airaindia.com/knife-edge-gate-valve/", "clicks": 290, "impressions": 9800, "ctr": 0.0296, "position": 11.8, "prev_clicks": 250, "prev_impressions": 8900},
-        {"query": "what is an industrial valve actuator", "page": "https://www.airaindia.com/product/electrical-actuator-operated-valve/", "clicks": 260, "impressions": 8900, "ctr": 0.0292, "position": 13.5, "prev_clicks": 230, "prev_impressions": 8100},
-        {"query": "how does a pneumatic actuator valve work", "page": "https://www.airaindia.com/product/pneumatic-actuator-butterfly-valve/", "clicks": 85, "impressions": 6400, "ctr": 0.0132, "position": 6.8, "prev_clicks": 75, "prev_impressions": 5800},
-        {"query": "what is the difference between upvc and cpvc valve", "page": "https://www.airaindia.com/product/cpvc-butterfly-valve/", "clicks": 140, "impressions": 8900, "ctr": 0.0157, "position": 4.2, "prev_clicks": 120, "prev_impressions": 8100},
-        {"query": "which valve is best for chemical slurry", "page": "https://www.airaindia.com/product-category/ball-valve/", "clicks": 38, "impressions": 4100, "ctr": 0.0092, "position": 9.5, "prev_clicks": 32, "prev_impressions": 3700},
+        {"query": "how does a knife gate valve work", "page": "https://demo-ecommerce.store/knife-edge-gate-valve/", "clicks": 290, "impressions": 9800, "ctr": 0.0296, "position": 11.8, "prev_clicks": 250, "prev_impressions": 8900},
+        {"query": "what is an industrial valve actuator", "page": "https://demo-ecommerce.store/product/electrical-actuator-operated-valve/", "clicks": 260, "impressions": 8900, "ctr": 0.0292, "position": 13.5, "prev_clicks": 230, "prev_impressions": 8100},
+        {"query": "how does a pneumatic actuator valve work", "page": "https://demo-ecommerce.store/product/pneumatic-actuator-butterfly-valve/", "clicks": 85, "impressions": 6400, "ctr": 0.0132, "position": 6.8, "prev_clicks": 75, "prev_impressions": 5800},
+        {"query": "what is the difference between upvc and cpvc valve", "page": "https://demo-ecommerce.store/product/cpvc-butterfly-valve/", "clicks": 140, "impressions": 8900, "ctr": 0.0157, "position": 4.2, "prev_clicks": 120, "prev_impressions": 8100},
+        {"query": "which valve is best for chemical slurry", "page": "https://demo-ecommerce.store/product-category/ball-valve/", "clicks": 38, "impressions": 4100, "ctr": 0.0092, "position": 9.5, "prev_clicks": 32, "prev_impressions": 3700},
 
         # Brand queries
-        {"query": "aira", "page": "https://www.airaindia.com/", "clicks": 107, "impressions": 5818, "ctr": 0.0184, "position": 3.4, "prev_clicks": 95, "prev_impressions": 5200},
-        {"query": "aira euro", "page": "https://www.airaindia.com/", "clicks": 96, "impressions": 628, "ctr": 0.1529, "position": 1.1, "prev_clicks": 90, "prev_impressions": 590},
-        {"query": "aira valves", "page": "https://www.airaindia.com/", "clicks": 88, "impressions": 445, "ctr": 0.1978, "position": 1.2, "prev_clicks": 82, "prev_impressions": 410}
+        {"query": "demo brand", "page": "https://demo-ecommerce.store/", "clicks": 107, "impressions": 5818, "ctr": 0.0184, "position": 3.4, "prev_clicks": 95, "prev_impressions": 5200},
+        {"query": "demo store products", "page": "https://demo-ecommerce.store/", "clicks": 96, "impressions": 628, "ctr": 0.1529, "position": 1.1, "prev_clicks": 90, "prev_impressions": 590},
+        {"query": "demo valve brand", "page": "https://demo-ecommerce.store/", "clicks": 88, "impressions": 445, "ctr": 0.1978, "position": 1.2, "prev_clicks": 82, "prev_impressions": 410}
     ])
 
     demo_pages = pd.DataFrame([
-        {"page": "https://www.airaindia.com/", "clicks": 2450, "impressions": 32400, "ctr": 0.0756, "position": 1.4, "prev_clicks": 3400, "prev_imp": 78000},
-        {"page": "https://www.airaindia.com/products/", "clicks": 1120, "impressions": 18200, "ctr": 0.0615, "position": 3.2, "prev_clicks": 2100, "prev_imp": 54000},
-        {"page": "https://www.airaindia.com/product/cpvc-butterfly-valve/", "clicks": 710, "impressions": 19000, "ctr": 0.0374, "position": 4.8, "prev_clicks": 620, "prev_imp": 16500},
-        {"page": "https://www.airaindia.com/product-category/ball-valve/", "clicks": 1450, "impressions": 38000, "ctr": 0.0382, "position": 5.2, "prev_clicks": 1800, "prev_imp": 42000},
-        {"page": "https://www.airaindia.com/product/pneumatic-actuator-butterfly-valve/", "clicks": 890, "impressions": 24000, "ctr": 0.0371, "position": 6.1, "prev_clicks": 1150, "prev_imp": 29000},
-        {"page": "https://www.airaindia.com/product/electrical-actuator-operated-valve/", "clicks": 620, "impressions": 16500, "ctr": 0.0376, "position": 5.9, "prev_clicks": 540, "prev_imp": 14200},
-        {"page": "https://www.airaindia.com/double-off-set-disc-wafer-type-butterfly-valve/", "clicks": 420, "impressions": 8900, "ctr": 0.0472, "position": 1.8, "prev_clicks": 390, "prev_imp": 8100},
-        {"page": "https://www.airaindia.com/knife-edge-gate-valve/", "clicks": 380, "impressions": 7400, "ctr": 0.0514, "position": 1.6, "prev_clicks": 350, "prev_imp": 6800},
-        {"page": "https://www.airaindia.com/technical-specs/valve-torque-calculator", "clicks": 85, "impressions": 34500, "ctr": 0.0025, "position": 65.4, "prev_clicks": 70, "prev_imp": 31000},
-        {"page": "https://www.airaindia.com/old-discontinued-valve-1999/", "clicks": 0, "impressions": 12, "ctr": 0.0, "position": 85.0, "prev_clicks": 0, "prev_imp": 12}
+        {"page": "https://demo-ecommerce.store/", "clicks": 2450, "impressions": 32400, "ctr": 0.0756, "position": 1.4, "prev_clicks": 3400, "prev_imp": 78000},
+        {"page": "https://demo-ecommerce.store/products/", "clicks": 1120, "impressions": 18200, "ctr": 0.0615, "position": 3.2, "prev_clicks": 2100, "prev_imp": 54000},
+        {"page": "https://demo-ecommerce.store/product/cpvc-butterfly-valve/", "clicks": 710, "impressions": 19000, "ctr": 0.0374, "position": 4.8, "prev_clicks": 620, "prev_imp": 16500},
+        {"page": "https://demo-ecommerce.store/product-category/ball-valve/", "clicks": 1450, "impressions": 38000, "ctr": 0.0382, "position": 5.2, "prev_clicks": 1800, "prev_imp": 42000},
+        {"page": "https://demo-ecommerce.store/product/pneumatic-actuator-butterfly-valve/", "clicks": 890, "impressions": 24000, "ctr": 0.0371, "position": 6.1, "prev_clicks": 1150, "prev_imp": 29000},
+        {"page": "https://demo-ecommerce.store/product/electrical-actuator-operated-valve/", "clicks": 620, "impressions": 16500, "ctr": 0.0376, "position": 5.9, "prev_clicks": 540, "prev_imp": 14200},
+        {"page": "https://demo-ecommerce.store/double-off-set-disc-wafer-type-butterfly-valve/", "clicks": 420, "impressions": 8900, "ctr": 0.0472, "position": 1.8, "prev_clicks": 390, "prev_imp": 8100},
+        {"page": "https://demo-ecommerce.store/knife-edge-gate-valve/", "clicks": 380, "impressions": 7400, "ctr": 0.0514, "position": 1.6, "prev_clicks": 350, "prev_imp": 6800},
+        {"page": "https://demo-ecommerce.store/technical-specs/valve-torque-calculator", "clicks": 85, "impressions": 34500, "ctr": 0.0025, "position": 65.4, "prev_clicks": 70, "prev_imp": 31000},
+        {"page": "https://demo-ecommerce.store/old-discontinued-valve-1999/", "clicks": 0, "impressions": 12, "ctr": 0.0, "position": 85.0, "prev_clicks": 0, "prev_imp": 12}
     ])
 
     demo_ga4 = pd.DataFrame([
@@ -720,15 +717,15 @@ def load_complete_industrial_demo():
         {"country": "Saudi Arabia", "clicks": 380, "impressions": 8900, "ctr": 0.0427, "position": 8.9}
     ])
 
-    ga4_cached_dict = generate_sample_ga4_datasets("https://www.airaindia.com", demo_pages)
+    ga4_cached_dict = generate_sample_ga4_datasets("https://demo-ecommerce.store", demo_pages)
 
     st.session_state["master_dataset"] = {
         "queries": demo_queries,
         "pages": demo_pages,
         "ga4": demo_ga4,
-        "property_gsc": "https://www.airaindia.com",
-        "property_ga4": "Aira Euro Industrial GA4 (Demo)",
-        "date_range": "Last 28 Days (Industrial Demo)",
+        "property_gsc": "https://demo-ecommerce.store",
+        "property_ga4": "Demo Store GA4 (Preview Dataset)",
+        "date_range": "Last 28 Days (Preview Demo)",
         "is_mock": True
     }
 
@@ -739,8 +736,9 @@ def load_complete_industrial_demo():
     }
 
     st.session_state["ga4_cached_data"] = ga4_cached_dict
-    st.session_state["gsc_target_domain"] = "https://www.airaindia.com"
+    st.session_state["gsc_target_domain"] = "https://demo-ecommerce.store"
     st.session_state["gsc_use_sample"] = True
+    st.session_state["is_demo_mode"] = True
 
 
 def sync_unified_data_state():
@@ -764,7 +762,7 @@ def sync_unified_data_state():
                 "countries": c_df
             }
             if not st.session_state.get("gsc_target_domain"):
-                st.session_state["gsc_target_domain"] = master.get("property_gsc", "https://www.airaindia.com")
+                st.session_state["gsc_target_domain"] = master.get("property_gsc", "https://demo-ecommerce.store")
 
     # If gsc has data but master does not
     elif gsc and isinstance(gsc, dict) and gsc.get("queries") is not None and not gsc["queries"].empty:
@@ -798,29 +796,17 @@ def has_active_seo_data() -> bool:
 
 
 def _render_data_ingestion_options(active_creds, client_id, client_secret, redirect_uri):
-    """Sub-panel to connect Google, load demo, or upload files."""
-    tab_demo, tab_oauth, tab_upload = st.tabs([
-        "🧪 1-Click Load Full Demo",
+    """Sub-panel to connect Google or upload files."""
+    tab_oauth, tab_upload = st.tabs([
         "🔑 Connect Live Google Account",
         "📁 Upload GSC ZIP / CSV"
     ])
 
-    with tab_demo:
-        st.markdown(
-            '<div style="font-size: 0.85rem; color: #94A3B8; margin-bottom: 10px; line-height: 1.5;">'
-            'Instantly explore all 15 SEO tabs, 30-Day Future Roadmap, Striking Distance, Cannibalization, and Revenue Simulation with rich industrial valve manufacturer dataset.'
-            '</div>',
-            unsafe_allow_html=True
-        )
-        if st.button("🚀 Load Full GSC + GA4 Industrial Demo (Instant Access to All Modules)", type="primary", use_container_width=True, key="hud_btn_load_demo_sub"):
-            load_complete_industrial_demo()
-            st.toast("✅ Full Industrial Demo Loaded across all modules!", icon="🚀")
-            st.rerun()
-
     with tab_oauth:
         if not GOOGLE_OAUTH_LIBS_AVAILABLE:
             st.warning(f"⚠️ Google OAuth libraries installing. Details: `{GOOGLE_OAUTH_IMPORT_ERROR}`.")
-        elif active_creds:
+        
+        if active_creds:
             with st.spinner("Auto-detecting verified Search Console & GA4 properties..."):
                 gsc_properties = fetch_live_gsc_properties(active_creds)
                 ga4_properties = fetch_live_ga4_properties(active_creds)
@@ -882,11 +868,38 @@ def _render_data_ingestion_options(active_creds, client_id, client_secret, redir
                         }
                         st.session_state["gsc_target_domain"] = selected_gsc_prop
                         st.session_state["gsc_use_sample"] = False
+                        st.session_state["is_demo_mode"] = False
                         st.toast(f"✅ Synchronized {len(q_live):,} rows across all modules!", icon="🚀")
                         st.rerun()
                     except Exception as ex:
                         st.error(f"Error querying live Google APIs: {ex}")
         else:
+            auth_url = None
+            if client_id and client_secret and create_oauth_flow:
+                try:
+                    auth_flow = create_oauth_flow(client_id, client_secret, redirect_uri)
+                    if auth_flow:
+                        auth_url, _ = auth_flow.authorization_url(
+                            prompt="select_account consent",
+                            access_type="offline",
+                            include_granted_scopes="true"
+                        )
+                except Exception as ex:
+                    auth_url = None
+
+            if auth_url:
+                st.link_button("🔗 Connect Google Account", url=auth_url, use_container_width=True, type="primary")
+                st.markdown(
+                    f'<div style="text-align: center; margin-top: 6px; margin-bottom: 12px;">'
+                    f'<a href="{auth_url}" target="_blank" rel="noopener noreferrer" style="color: #38BDF8; font-size: 0.85rem; text-decoration: underline; font-weight: 600;">'
+                    f'↗ Open Google Sign-In in a new tab'
+                    f'</a></div>',
+                    unsafe_allow_html=True
+                )
+            else:
+                if st.button("🔗 Connect Google Account", type="primary", use_container_width=True, key="hud_btn_connect_google"):
+                    st.info("💡 Enter your Google OAuth Client ID & Secret below (or configure in Streamlit Secrets) to connect.")
+
             with st.expander("⚙️ Configure Google OAuth Credentials", expanded=(not client_id or not client_secret)):
                 ui_cid = st.text_input("Client ID", value=client_id, placeholder="xxxx.apps.googleusercontent.com", key="hud_oauth_cid")
                 ui_csec = st.text_input("Client Secret", value=client_secret, type="password", placeholder="GOCSPX-xxxx", key="hud_oauth_csec")
@@ -900,25 +913,6 @@ def _render_data_ingestion_options(active_creds, client_id, client_secret, redir
                 if ui_ruri:
                     st.session_state["oauth_custom_redirect_uri"] = ui_ruri.strip()
                     redirect_uri = ui_ruri.strip()
-
-            if client_id and client_secret and create_oauth_flow:
-                try:
-                    auth_flow = create_oauth_flow(client_id, client_secret, redirect_uri)
-                    auth_url, _ = auth_flow.authorization_url(
-                        prompt="select_account consent",
-                        access_type="offline",
-                        include_granted_scopes="true"
-                    )
-                    st.link_button("🔐 Sign In With Google", url=auth_url, use_container_width=True, type="primary")
-                    st.markdown(
-                        f'<div style="text-align: center; margin-top: 6px;">'
-                        f'<a href="{auth_url}" target="_blank" rel="noopener noreferrer" style="color: #38BDF8; font-size: 0.85rem; text-decoration: underline; font-weight: 600;">'
-                        f'↗ Open Google Sign-In in a new tab'
-                        f'</a></div>',
-                        unsafe_allow_html=True
-                    )
-                except Exception as ex:
-                    st.warning(f"Notice initializing Google OAuth: {ex}")
 
     with tab_upload:
         uploaded_files = st.file_uploader(
@@ -945,6 +939,7 @@ def _render_data_ingestion_options(active_creds, client_id, client_secret, redir
                     "countries": pd.DataFrame()
                 }
                 st.session_state["gsc_use_sample"] = False
+                st.session_state["is_demo_mode"] = False
                 st.toast("✅ Files processed and synchronized across all modules!", icon="🚀")
                 st.rerun()
 
@@ -1024,43 +1019,70 @@ def render_unified_master_control_hud():
             p_cnt = len(master_data.get("pages", pd.DataFrame()))
             prop_name = master_data.get("property_gsc", "Active Dataset")
             is_mock = master_data.get("is_mock", False)
-            source_badge_text = "Industrial Sample Dataset" if is_mock else "Live Google API"
 
-            st.markdown(f"""
-            <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 12px; padding: 12px 16px; margin-bottom: 10px;">
-                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
-                    <div>
-                        <div style="color: #34D399; font-weight: 800; font-size: 0.98rem; font-family: 'Space Grotesk', sans-serif;">
-                            🟢 Active: {prop_name}
+            if is_mock:
+                st.markdown(f"""
+                <div style="background: rgba(234, 179, 8, 0.12); border: 1px solid rgba(234, 179, 8, 0.4); border-radius: 12px; padding: 12px 16px; margin-bottom: 10px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
+                        <div>
+                            <div style="color: #FACC15; font-weight: 800; font-size: 0.98rem; font-family: 'Space Grotesk', sans-serif;">
+                                🧪 Preview Mode: Sample Demo Dataset
+                            </div>
+                            <div style="color: #94A3B8; font-size: 0.8rem; font-family: 'JetBrains Mono', monospace;">
+                                {q_cnt:,} Queries • {p_cnt:,} URLs • Temporary Demo Store
+                            </div>
                         </div>
-                        <div style="color: #94A3B8; font-size: 0.8rem; font-family: 'JetBrains Mono', monospace;">
-                            {q_cnt:,} Queries • {p_cnt:,} URLs • {source_badge_text}
-                        </div>
+                        <span style="background: rgba(234, 179, 8, 0.2); color: #FDE047; border: 1px solid rgba(234, 179, 8, 0.4); font-size: 0.72rem; padding: 2px 8px; border-radius: 9999px; font-weight: 700; font-family: 'JetBrains Mono', monospace;">
+                            PREVIEW MODE
+                        </span>
                     </div>
-                    <span style="background: rgba(16, 185, 129, 0.2); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.4); font-size: 0.72rem; padding: 2px 8px; border-radius: 9999px; font-weight: 700; font-family: 'JetBrains Mono', monospace;">
-                        DATA LINK READY
-                    </span>
                 </div>
-            </div>
-            """, unsafe_allow_html=True)
+                """, unsafe_allow_html=True)
 
-            c_act1, c_act2, c_act3 = st.columns([1.5, 1.3, 1.2])
-            with c_act1:
-                show_reconnect = st.toggle("🔄 Switch / Reconnect", value=False, key="hud_toggle_reconnect")
-            with c_act2:
-                if st.button("🧪 Reload Demo", use_container_width=True, key="hud_btn_reload_demo"):
-                    load_complete_industrial_demo()
-                    st.toast("✅ Industrial Demo Data Reloaded across all modules!", icon="🧪")
-                    st.rerun()
-            with c_act3:
-                if st.button("🚪 Disconnect", use_container_width=True, key="hud_btn_disconnect"):
-                    st.session_state.pop("master_dataset", None)
-                    st.session_state.pop("gsc_cached_data", None)
-                    st.session_state.pop("ga4_cached_data", None)
-                    st.session_state.pop("g_oauth_creds", None)
-                    st.session_state.pop("gsc_use_sample", None)
-                    st.session_state.pop("gsc_ai_action_plan", None)
-                    st.rerun()
+                c_act1, c_act2 = st.columns([1.5, 1.5])
+                with c_act1:
+                    show_reconnect = st.toggle("🔄 Connect Real Data / Upload", value=False, key="hud_toggle_reconnect")
+                with c_act2:
+                    if st.button("🧹 Exit Demo & Clear Data", type="primary", use_container_width=True, key="hud_btn_clear_demo"):
+                        for _k in [
+                            "master_dataset", "gsc_cached_data", "ga4_cached_data",
+                            "gsc_use_sample", "gsc_target_domain", "gsc_ai_action_plan",
+                            "gsc_manual_page_overrides", "is_demo_mode", "hud_toggle_reconnect"
+                        ]:
+                            st.session_state.pop(_k, None)
+                        st.toast("✅ Demo data removed!", icon="🧹")
+                        st.rerun()
+            else:
+                st.markdown(f"""
+                <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 12px; padding: 12px 16px; margin-bottom: 10px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
+                        <div>
+                            <div style="color: #34D399; font-weight: 800; font-size: 0.98rem; font-family: 'Space Grotesk', sans-serif;">
+                                🟢 Active: {prop_name}
+                            </div>
+                            <div style="color: #94A3B8; font-size: 0.8rem; font-family: 'JetBrains Mono', monospace;">
+                                {q_cnt:,} Queries • {p_cnt:,} URLs • Live Google API
+                            </div>
+                        </div>
+                        <span style="background: rgba(16, 185, 129, 0.2); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.4); font-size: 0.72rem; padding: 2px 8px; border-radius: 9999px; font-weight: 700; font-family: 'JetBrains Mono', monospace;">
+                            DATA LINK READY
+                        </span>
+                    </div>
+                </div>
+                """, unsafe_allow_html=True)
+
+                c_act1, c_act2 = st.columns([1.5, 1.5])
+                with c_act1:
+                    show_reconnect = st.toggle("🔄 Switch / Reconnect", value=False, key="hud_toggle_reconnect")
+                with c_act2:
+                    if st.button("🚪 Disconnect Google", use_container_width=True, key="hud_btn_disconnect"):
+                        for _k in [
+                            "master_dataset", "gsc_cached_data", "ga4_cached_data",
+                            "gsc_use_sample", "gsc_target_domain", "gsc_ai_action_plan",
+                            "g_oauth_creds", "gsc_manual_page_overrides", "is_demo_mode", "hud_toggle_reconnect"
+                        ]:
+                            st.session_state.pop(_k, None)
+                        st.rerun()
 
             if show_reconnect:
                 _render_data_ingestion_options(active_creds, client_id, client_secret, redirect_uri)
