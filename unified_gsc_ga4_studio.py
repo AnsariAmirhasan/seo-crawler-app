@@ -1096,7 +1096,7 @@ def render_unified_master_control_hud():
 
         global_ai_key = st.session_state.get("global_ai_api_key", "").strip() or st.session_state.get("api_key_Google Gemini", "").strip() or st.session_state.get("api_key_ChatGPT (OpenAI)", "").strip() or st.session_state.get("api_key_Claude (Anthropic)", "").strip()
         saved_provider = st.session_state.get("global_ai_provider", "Google Gemini")
-        saved_model = st.session_state.get("global_ai_model", "gemini-2.5-flash")
+        saved_model = st.session_state.get("global_ai_model", "gemini-3.7-flash")
 
         c_a1, c_a2 = st.columns([1.1, 1.4])
         with c_a1:
@@ -1108,7 +1108,7 @@ def render_unified_master_control_hud():
             )
         with c_a2:
             if global_provider == "Google Gemini":
-                m_opts = ["gemini-2.5-flash", "gemini-3.8-flash", "gemini-3.7-flash", "gemini-2.5-pro", "gemini-2.0-flash", "Custom Model"]
+                m_opts = ["gemini-3.7-flash", "gemini-3.5-flash", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-4-argon", "Custom Model"]
             elif global_provider == "ChatGPT (OpenAI)":
                 m_opts = ["gpt-4o-mini", "gpt-4o", "gpt-4.1", "o3-mini", "Custom Model"]
             else:

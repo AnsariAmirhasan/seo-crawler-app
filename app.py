@@ -3578,17 +3578,13 @@ with tab_extractor:
             )
             if ai_provider == "Google Gemini":
                 model_options = [
+                    "gemini-3.7-flash",
+                    "gemini-3.5-flash",
+                    "gemini-3.8-flash",
+                    "gemini-3.6-flash",
+                    "gemini-3.5-flash-lite",
                     "gemini-4-argon",
                     "gemini-4-argon-thinking",
-                    "gemini-3.8-flash",
-                    "gemini-3.7-flash",
-                    "gemini-3.6-flash",
-                    "gemini-3.5-flash",
-                    "gemini-3.5-flash-lite",
-                    "gemini-3.1-pro-preview",
-                    "gemini-2.5-flash",
-                    "gemini-1.5-flash",
-                    "gemini-2.0-flash",
                     "Custom Model"
                 ]
             elif ai_provider == "ChatGPT (OpenAI)":
@@ -3614,7 +3610,7 @@ with tab_extractor:
             if selected_model_choice == "Custom Model":
                 selected_model = st.text_input(
                     "Custom Model Name",
-                    placeholder="e.g. gemini-2.5-pro",
+                    placeholder="e.g. gemini-3.7-flash",
                     key=f"audit_custom_model_{audit_reset_id}"
                 ).strip()
             else:

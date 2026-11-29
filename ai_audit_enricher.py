@@ -366,7 +366,7 @@ def call_ai_model(
     prompt: str,
     api_key: str,
     provider: str = "Google Gemini",
-    model: str = "gemini-2.5-flash",
+    model: str = "gemini-3.7-flash",
     country: str = "Global",
     temperature: float = 0.3,
     enable_grounding: bool = True
@@ -411,10 +411,9 @@ def call_ai_model(
         # Build candidate fallback models list
         model_candidates = [active_model]
         for m in [
-            "gemini-4-argon", "gemini-4-argon-thinking",
-            "gemini-2.5-flash", "gemini-1.5-flash", "gemini-2.0-flash",
-            "gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash",
-            "gemini-3.5-flash", "gemini-3.5-flash-lite"
+            "gemini-3.7-flash", "gemini-3.5-flash", "gemini-3.8-flash",
+            "gemini-3.6-flash", "gemini-3.5-flash-lite",
+            "gemini-4-argon", "gemini-4-argon-thinking"
         ]:
             if m not in model_candidates:
                 model_candidates.append(m)
@@ -1012,7 +1011,7 @@ def enrich_audit_report_with_ai(
     error_dfs: Dict[str, pd.DataFrame],
     api_key: str,
     provider: str = "Google Gemini",
-    model: str = "gemini-2.5-flash",
+    model: str = "gemini-3.7-flash",
     country: str = "Global",
     business_context: str = "",
     progress_callback: Optional[Callable[[float, str], None]] = None

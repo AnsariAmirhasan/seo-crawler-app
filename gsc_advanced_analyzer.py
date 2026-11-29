@@ -475,7 +475,7 @@ def call_ai_api(api_key: str, provider: str, model: str, system_prompt: str, use
         except Exception as e:
             err = str(e).lower()
             if "404" in err or "not found" in err or "not_found" in err:
-                for fallback in ["gemini-4-argon", "gemini-3.8-pro-preview", "gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]:
+                for fallback in ["gemini-3.7-flash", "gemini-3.5-flash", "gemini-3.8-flash", "gemini-4-argon"]:\
                     try:
                         response = client.models.generate_content(
                             model=fallback,
@@ -1432,7 +1432,7 @@ def render_advance_gsc_analysis_page(standalone_header: bool = True, show_connec
 
     global_ai_key = st.session_state.get("global_ai_api_key", "").strip() or st.session_state.get("api_key_Google Gemini", "").strip() or st.session_state.get("api_key_ChatGPT (OpenAI)", "").strip() or st.session_state.get("api_key_Claude (Anthropic)", "").strip()
     global_ai_provider = st.session_state.get("global_ai_provider", "Google Gemini")
-    global_ai_model = st.session_state.get("global_ai_model", "gemini-2.5-flash")
+    global_ai_model = st.session_state.get("global_ai_model", "gemini-3.7-flash")
 
     if global_ai_key:
         ai_provider = global_ai_provider
@@ -1477,12 +1477,10 @@ def render_advance_gsc_analysis_page(standalone_header: bool = True, show_connec
         with c_model:
             if ai_provider == "Google Gemini":
                 model_options = [
-                    "gemini-2.5-flash",
-                    "gemini-3.8-flash",
                     "gemini-3.7-flash",
-                    "gemini-2.5-pro",
+                    "gemini-3.5-flash",
+                    "gemini-3.8-flash",
                     "gemini-4-argon",
-                    "gemini-2.0-flash",
                     "Custom Model"
                 ]
             elif ai_provider == "ChatGPT (OpenAI)":
@@ -1510,7 +1508,7 @@ def render_advance_gsc_analysis_page(standalone_header: bool = True, show_connec
             if selected_model_choice == "Custom Model":
                 selected_model = st.text_input(
                     "Custom Model Name",
-                    placeholder="e.g. gemini-2.5-flash",
+                    placeholder="e.g. gemini-3.7-flash",
                     key="gsc_custom_model_input"
                 ).strip()
             else:

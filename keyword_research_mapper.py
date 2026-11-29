@@ -59,12 +59,11 @@ AI_PROVIDERS = [
 
 # Comprehensive model lists for all AI providers
 GEMINI_MODELS = [
-    "gemini-2.0-flash (Recommended - Fast & Accurate)",
-    "gemini-2.0-flash-lite",
-    "gemini-1.5-flash",
-    "gemini-1.5-pro",
-    "gemini-2.5-flash",
-    "gemini-2.5-pro",
+    "gemini-3.7-flash (Recommended - Fast & Accurate)",
+    "gemini-3.5-flash",
+    "gemini-3.8-flash",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash-lite",
     "gemini-4-argon",
     "gemini-4-argon-thinking",
     "Custom Model"
@@ -614,7 +613,7 @@ def call_ai_provider(
 
         # Fallback candidate models that exist in Google AI Studio
         candidate_models = [clean_model]
-        for fb in ["gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-pro"]:
+        for fb in ["gemini-3.7-flash", "gemini-3.5-flash", "gemini-3.8-flash"]:
             if fb not in candidate_models:
                 candidate_models.append(fb)
 
@@ -661,7 +660,7 @@ def analyze_page_with_ai_bot(
     page_data: dict,
     api_key: str,
     provider: str = "Google Gemini",
-    model_name: str = "gemini-2.0-flash",
+    model_name: str = "gemini-3.7-flash",
     country_name: str = "India",
     industry_niche: str = "Industrial Valves & Actuators Manufacturing",
     assigned_registry: set = None
@@ -1064,7 +1063,7 @@ def render_keyword_mapper_page():
             st.info("Uses real-time Google Autocomplete API without API key.")
 
         if selected_model_choice == "Custom Model":
-            selected_model = st.text_input("Enter Custom Model ID:", placeholder="e.g. gemini-2.5-flash", key="kw_custom_model").strip()
+            selected_model = st.text_input("Enter Custom Model ID:", placeholder="e.g. gemini-3.7-flash", key="kw_custom_model").strip()
         else:
             selected_model = selected_model_choice.split(" ")[0].strip()
 
