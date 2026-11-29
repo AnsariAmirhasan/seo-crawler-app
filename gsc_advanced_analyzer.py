@@ -475,7 +475,7 @@ def call_ai_api(api_key: str, provider: str, model: str, system_prompt: str, use
         except Exception as e:
             err = str(e).lower()
             if "404" in err or "not found" in err or "not_found" in err:
-                for fallback in ["gemini-3.7-flash", "gemini-3.5-flash", "gemini-3.8-flash", "gemini-4-argon"]:\
+                for fallback in ["gemini-3.7-flash", "gemini-3.5-flash", "gemini-3.8-flash", "gemini-4-argon"]:
                     try:
                         response = client.models.generate_content(
                             model=fallback,
