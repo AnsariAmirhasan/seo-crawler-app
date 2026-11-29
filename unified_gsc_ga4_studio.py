@@ -1285,7 +1285,7 @@ def _render_ga4_intelligence_studio():
         render_ai_search_traffic_tab(ga4_data if ga4_data else {}, unified_urls, base_domain)
 
     with g_sub4:
-        render_money_pages_vs_leaks_tab(unified_urls, ga4_data if ga4_data else {}, base_domain)
+        render_money_pages_vs_leaks_tab(unified_urls, enriched_queries, ga4_data if ga4_data else {}, base_domain)
 
     with g_sub5:
         render_trend_radar_tab(unified_urls, ga4_data if ga4_data else {}, base_domain)

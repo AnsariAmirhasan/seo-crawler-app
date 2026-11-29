@@ -974,11 +974,11 @@ def render_cyber_card(title: str, value: str, subtitle: str, color_hex: str = "#
 # TAB 1: 🧭 30-Day Future SEO Roadmap
 # ------------------------------------------------------------------------------
 def render_future_seo_roadmap_tab(
-    enriched_queries: pd.DataFrame,
-    enriched_pages: pd.DataFrame,
-    unified_urls: pd.DataFrame,
-    ga4_datasets: Dict[str, Any],
-    saved_domain: str
+    enriched_queries: pd.DataFrame = None,
+    enriched_pages: pd.DataFrame = None,
+    unified_urls: pd.DataFrame = None,
+    ga4_datasets: Dict[str, Any] = None,
+    saved_domain: str = ""
 ):
     """
     Renders the 30-Day Future SEO Roadmap automatically grouped into a visual
@@ -988,6 +988,14 @@ def render_future_seo_roadmap_tab(
     - Week 3: Recover Dropping Pages (Content Decay) - Top 5 pages losing clicks & sessions over last 28 days
     - Week 4: New Content & AI Search Expansion - Top 5 question/topics from GSC questions & AI topics
     """
+    if enriched_queries is None:
+        enriched_queries = pd.DataFrame()
+    if enriched_pages is None:
+        enriched_pages = pd.DataFrame()
+    if unified_urls is None:
+        unified_urls = pd.DataFrame()
+    if ga4_datasets is None:
+        ga4_datasets = {}
     st.markdown("""
     <div style="background: radial-gradient(120% 100% at 50% 0%, rgba(14, 165, 233, 0.18) 0%, rgba(15, 23, 42, 0.6) 100%);
                 border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 16px; padding: 1.4rem 1.6rem; margin-bottom: 1.5rem;">
@@ -1126,16 +1134,22 @@ def render_future_seo_roadmap_tab(
 # TAB 2: 💎 Money Pages vs. Traffic Leaks (GSC × GA4)
 # ------------------------------------------------------------------------------
 def render_money_pages_vs_leaks_tab(
-    unified_urls: pd.DataFrame,
-    enriched_queries: pd.DataFrame,
-    ga4_datasets: Dict[str, Any],
-    saved_domain: str
+    unified_urls: pd.DataFrame = None,
+    enriched_queries: pd.DataFrame = None,
+    ga4_datasets: Dict[str, Any] = None,
+    saved_domain: str = ""
 ):
     """
     Renders Top Summary KPI cards + Sub-views:
     - Sub-view 1: 💎 Hidden Money Pages (High GA4 Value, Low GSC Rank)
     - Sub-view 2: 🪣 Traffic Leak Pages (High GSC Clicks, Bad GA4 Engagement)
     """
+    if unified_urls is None:
+        unified_urls = pd.DataFrame()
+    if enriched_queries is None:
+        enriched_queries = pd.DataFrame()
+    if ga4_datasets is None:
+        ga4_datasets = {}
     st.markdown("""
     <div style="background: radial-gradient(120% 100% at 50% 0%, rgba(45, 212, 191, 0.15) 0%, rgba(15, 23, 42, 0.6) 100%);
                 border: 1px solid rgba(45, 212, 191, 0.35); border-radius: 16px; padding: 1.4rem 1.6rem; margin-bottom: 1.5rem;">
@@ -1220,9 +1234,9 @@ def render_money_pages_vs_leaks_tab(
 # TAB 3: 📊 GA4 Landing Page Health & Conversions
 # ------------------------------------------------------------------------------
 def render_ga4_landing_health_tab(
-    unified_urls: pd.DataFrame,
-    ga4_datasets: Dict[str, Any],
-    saved_domain: str
+    unified_urls: pd.DataFrame = None,
+    ga4_datasets: Dict[str, Any] = None,
+    saved_domain: str = ""
 ):
     """
     Renders a clean, beginner-friendly table of all Organic Landing Pages:
@@ -1234,6 +1248,10 @@ def render_ga4_landing_health_tab(
     - 30-Day Trend (📈 +X% / 📉 -Y%)
     - Future Suggestion (Next Step to Take)
     """
+    if unified_urls is None:
+        unified_urls = pd.DataFrame()
+    if ga4_datasets is None:
+        ga4_datasets = {}
     st.markdown("""
     <div style="background: radial-gradient(120% 100% at 50% 0%, rgba(99, 102, 241, 0.18) 0%, rgba(15, 23, 42, 0.6) 100%);
                 border: 1px solid rgba(99, 102, 241, 0.35); border-radius: 16px; padding: 1.4rem 1.6rem; margin-bottom: 1.5rem;">
@@ -1297,9 +1315,9 @@ def render_ga4_landing_health_tab(
 # TAB 4: 📉 Rising & Dropping Pages (30-Day Trend Radar)
 # ------------------------------------------------------------------------------
 def render_trend_radar_tab(
-    unified_urls: pd.DataFrame,
-    ga4_datasets: Dict[str, Any],
-    saved_domain: str
+    unified_urls: pd.DataFrame = None,
+    ga4_datasets: Dict[str, Any] = None,
+    saved_domain: str = ""
 ):
     """
     Compares Current Period vs. Previous Period for GSC and GA4.
@@ -1307,6 +1325,10 @@ def render_trend_radar_tab(
     - 📉 Dropping Pages (Need Refresh) with automatic diagnosis of WHY it dropped
     - 🚀 Rising Stars (Double Down)
     """
+    if unified_urls is None:
+        unified_urls = pd.DataFrame()
+    if ga4_datasets is None:
+        ga4_datasets = {}
     st.markdown("""
     <div style="background: radial-gradient(120% 100% at 50% 0%, rgba(245, 158, 11, 0.15) 0%, rgba(15, 23, 42, 0.6) 100%);
                 border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 16px; padding: 1.4rem 1.6rem; margin-bottom: 1.5rem;">
@@ -1377,15 +1399,19 @@ def render_trend_radar_tab(
 # TAB 5: 📱 Mobile vs. Desktop SEO Check (GA4 UX)
 # ------------------------------------------------------------------------------
 def render_mobile_desktop_tab(
-    ga4_datasets: Dict[str, Any],
-    unified_urls: pd.DataFrame,
-    saved_domain: str
+    ga4_datasets: Dict[str, Any] = None,
+    unified_urls: pd.DataFrame = None,
+    saved_domain: str = ""
 ):
     """
     Compares GSC + GA4 performance by Device (Mobile vs. Desktop).
     Flags pages where Mobile traffic is high, but Mobile Engagement Rate is >= 20%
     lower than Desktop, providing clear mobile UX suggestions.
     """
+    if ga4_datasets is None:
+        ga4_datasets = {}
+    if unified_urls is None:
+        unified_urls = pd.DataFrame()
     st.markdown("""
     <div style="background: radial-gradient(120% 100% at 50% 0%, rgba(168, 85, 247, 0.15) 0%, rgba(15, 23, 42, 0.6) 100%);
                 border: 1px solid rgba(168, 85, 247, 0.35); border-radius: 16px; padding: 1.4rem 1.6rem; margin-bottom: 1.5rem;">
@@ -1457,15 +1483,19 @@ def render_mobile_desktop_tab(
 # TAB 6: 🤖 AI Search Traffic (ChatGPT, Perplexity, Gemini, Claude)
 # ------------------------------------------------------------------------------
 def render_ai_search_traffic_tab(
-    ga4_datasets: Dict[str, Any],
-    unified_urls: pd.DataFrame,
-    saved_domain: str
+    ga4_datasets: Dict[str, Any] = None,
+    unified_urls: pd.DataFrame = None,
+    saved_domain: str = ""
 ):
     """
     Uses GA4 sessionSource data to show visitors and conversions coming from
     AI platforms (ChatGPT, Perplexity, Gemini, Claude, Copilot) and top cited pages,
     plus concrete suggestions on how to format pages for AI engine citations.
     """
+    if ga4_datasets is None:
+        ga4_datasets = {}
+    if unified_urls is None:
+        unified_urls = pd.DataFrame()
     st.markdown("""
     <div style="background: radial-gradient(120% 100% at 50% 0%, rgba(139, 92, 246, 0.22) 0%, rgba(15, 23, 42, 0.6) 100%);
                 border: 1px solid rgba(139, 92, 246, 0.4); border-radius: 16px; padding: 1.4rem 1.6rem; margin-bottom: 1.5rem;">
