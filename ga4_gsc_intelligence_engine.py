@@ -1521,7 +1521,7 @@ def render_ai_search_traffic_tab(
                 font=dict(color="#CBD5E1"),
                 margin=dict(l=10, r=10, t=10, b=10)
             )
-            st.plotly_chart(fig_ai, use_container_width=True)
+            st.plotly_chart(fig_ai, use_container_width=True, key="chart_fig_ai_traffic")
 
     with col_pages:
         st.markdown("#### 📄 Top Cited Landing Pages in AI Answers")

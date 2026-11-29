@@ -75,12 +75,7 @@ from ga4_gsc_intelligence_engine import (
     generate_sample_ga4_datasets,
     generate_page_insights,
     enrich_queries_and_pages_with_ga4,
-    render_future_seo_roadmap_tab,
-    render_money_pages_vs_leaks_tab,
-    render_ga4_landing_health_tab,
-    render_trend_radar_tab,
-    render_mobile_desktop_tab,
-    render_ai_search_traffic_tab
+    render_future_seo_roadmap_tab
 )
 
 
@@ -1729,15 +1724,10 @@ def render_advance_gsc_analysis_page(standalone_header: bool = True, show_connec
                 use_container_width=True
             )
 
-    # 7. Core Analytical Modules Tabs (15 Intelligent Pre-Click & Post-Click Tabs)
-    tab_ai, tab_roadmap, tab_money, tab_health, tab_trend, tab_mobile, tab_ai_traffic, tab_qw, tab_lh, tab_pot, tab_top, tab_quest, tab_opp, tab_cloud, tab_geo_page = st.tabs([
+    # 7. Core Analytical Modules Tabs (Dedicated GSC Tabs)
+    tab_ai, tab_roadmap, tab_qw, tab_lh, tab_pot, tab_top, tab_quest, tab_opp, tab_cloud, tab_geo_page = st.tabs([
         "🤖 AI SEO Action Plan",
         "🧭 30-Day Future SEO Roadmap",
-        "💎 Money Pages vs. Traffic Leaks (GSC × GA4)",
-        "📊 GA4 Landing Page Health & Conversions",
-        "📉 Rising & Dropping Pages (30-Day Trend Radar)",
-        "📱 Mobile vs. Desktop SEO Check (GA4 UX)",
-        "🤖 AI Search Traffic (ChatGPT, Perplexity, Gemini)",
         "⚡ Quick Wins (Pos 11-20)",
         "🍎 Low-Hanging Fruits (CTR)",
         "📈 Traffic Potential Estimator",
@@ -1843,27 +1833,7 @@ def render_advance_gsc_analysis_page(standalone_header: bool = True, show_connec
     with tab_roadmap:
         render_future_seo_roadmap_tab(queries_df, pages_df, unified_urls, ga4_datasets, saved_domain)
 
-    # TAB 2: 💎 Money Pages vs. Traffic Leaks (New Combined Tab)
-    with tab_money:
-        render_money_pages_vs_leaks_tab(unified_urls, queries_df, ga4_datasets, saved_domain)
-
-    # TAB 3: 📊 GA4 Landing Page Health & Conversions (New Combined Tab)
-    with tab_health:
-        render_ga4_landing_health_tab(unified_urls, ga4_datasets, saved_domain)
-
-    # TAB 4: 📉 Rising & Dropping Pages Trend Radar (New Combined Tab)
-    with tab_trend:
-        render_trend_radar_tab(unified_urls, ga4_datasets, saved_domain)
-
-    # TAB 5: 📱 Mobile vs. Desktop SEO Check (New Combined Tab)
-    with tab_mobile:
-        render_mobile_desktop_tab(ga4_datasets, unified_urls, saved_domain)
-
-    # TAB 6: 🤖 AI Search Traffic (ChatGPT, Perplexity, Gemini) (New Combined Tab)
-    with tab_ai_traffic:
-        render_ai_search_traffic_tab(ga4_datasets, unified_urls, saved_domain)
-
-    # TAB 7: QUICK WINS (Upgraded with GA4 Badges & Future Suggestions)
+    # TAB 2: QUICK WINS (Upgraded with GA4 Badges & Future Suggestions)
     with tab_qw:
         st.markdown(f"""
         <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 12px; padding: 1.1rem 1.4rem; margin-bottom: 1.2rem;">
@@ -2067,7 +2037,7 @@ def render_advance_gsc_analysis_page(standalone_header: bool = True, show_connec
                 plot_bgcolor='rgba(15, 23, 42, 0.9)',
                 margin=dict(l=20, r=20, t=40, b=20)
             )
-            st.plotly_chart(fig_top, use_container_width=True)
+            st.plotly_chart(fig_top, use_container_width=True, key="gsc_chart_fig_top")
 
     # TAB 5: QUESTION QUERIES
     with tab_quest:
@@ -2192,7 +2162,7 @@ def render_advance_gsc_analysis_page(standalone_header: bool = True, show_connec
                     template="plotly_dark"
                 )
                 fig_c.update_layout(paper_bgcolor='rgba(15, 23, 42, 0.9)', plot_bgcolor='rgba(15, 23, 42, 0.9)', margin=dict(l=20, r=20, t=30, b=20))
-                st.plotly_chart(fig_c, use_container_width=True)
+                st.plotly_chart(fig_c, use_container_width=True, key="gsc_chart_fig_countries_clicks")
 
             with col_g2:
                 st.markdown("#### 🌐 Top Countries by Impressions")
@@ -2207,7 +2177,7 @@ def render_advance_gsc_analysis_page(standalone_header: bool = True, show_connec
                     template="plotly_dark"
                 )
                 fig_ci.update_layout(paper_bgcolor='rgba(15, 23, 42, 0.9)', plot_bgcolor='rgba(15, 23, 42, 0.9)', margin=dict(l=20, r=20, t=30, b=20))
-                st.plotly_chart(fig_ci, use_container_width=True)
+                st.plotly_chart(fig_ci, use_container_width=True, key="gsc_chart_fig_countries_impressions")
 
         if not pages_df.empty:
             st.markdown("<hr style='border-color: rgba(255,255,255,0.08); margin: 1.5rem 0;'>", unsafe_allow_html=True)
