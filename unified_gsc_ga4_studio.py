@@ -83,7 +83,14 @@ from full_site_seo_audit import (
 
 from ga4_gsc_intelligence_engine import (
     fetch_live_ga4_datasets,
-    generate_sample_ga4_datasets
+    generate_sample_ga4_datasets,
+    render_ga4_landing_health_tab,
+    render_money_pages_vs_leaks_tab,
+    render_trend_radar_tab,
+    render_mobile_desktop_tab,
+    render_ai_search_traffic_tab,
+    enrich_queries_and_pages_with_ga4,
+    format_read_time
 )
 
 from gsc_advanced_analyzer import (
@@ -1187,18 +1194,182 @@ def render_unified_gsc_ga4_studio():
     # 2. Universal Master Control HUD at Top (Data Connection & Global AI Setup)
     render_unified_master_control_hud()
 
-    # 3. Two Studio Views
-    tab_suite, tab_opps = st.tabs([
-        "🧭 15-Tab Full SEO Intelligence Suite & Future Roadmap",
-        "⚡ Striking Distance, Cannibalization & Revenue Modules"
+    # 3. Two Studio Views: Dedicated GSC Data & GA4 Data
+    tab_gsc, tab_ga4 = st.tabs([
+        "🔍 Google Search Console (GSC) Data",
+        "📊 Google Analytics 4 (GA4) Data"
     ])
 
-    with tab_suite:
+    with tab_gsc:
         from gsc_advanced_analyzer import render_advance_gsc_analysis_page
         render_advance_gsc_analysis_page(standalone_header=False, show_connection_hud=False)
 
-    with tab_opps:
-        _render_unified_opportunity_modules()
+    with tab_ga4:
+        _render_ga4_intelligence_studio()
+
+
+def _render_ga4_intelligence_studio():
+    """Renders the comprehensive Google Analytics 4 (GA4) Behavioral & Conversion Studio."""
+    master_data = st.session_state.get("master_dataset", {})
+    ga4_data = st.session_state.get("ga4_cached_data", {})
+    active_creds = get_authenticated_credentials()
+    base_domain = master_data.get("property_gsc", "")
+    prop_ga4 = master_data.get("property_ga4", "None")
+
+    has_live_ga4 = bool(ga4_data and ga4_data.get("has_ga4"))
+    has_ga4_df = bool(isinstance(master_data.get("ga4"), pd.DataFrame) and not master_data["ga4"].empty)
+
+    # If GA4 is not yet connected/fetched, offer inline property picker
+    if not (has_live_ga4 or has_ga4_df):
+        if active_creds:
+            ga4_props = fetch_live_ga4_properties(active_creds)
+            if ga4_props:
+                st.markdown("""
+                <div style="background: rgba(14, 24, 44, 0.85); border: 1px solid rgba(45, 212, 191, 0.4); border-radius: 14px; padding: 1.4rem; margin-bottom: 1.2rem;">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                        <span style="font-size: 1.3rem;">📊</span>
+                        <span style="font-weight: 800; font-size: 1.15rem; color: #2DD4BF; font-family: 'Space Grotesk', sans-serif;">Connect Your GA4 Property</span>
+                    </div>
+                    <div style="color: #94A3B8; font-size: 0.88rem; margin-bottom: 10px;">
+                        Your Google Account is connected. Select your GA4 property below to fetch live organic landing visits, user engagement, bounce audit, and key events:
+                    </div>
+                </div>
+                """, unsafe_allow_html=True)
+                c_sel, c_btn = st.columns([3, 1.2])
+                with c_sel:
+                    sel_p = st.selectbox("Select GA4 Property", options=[p["label"] for p in ga4_props], key="tab_ga4_sel_inline")
+                with c_btn:
+                    st.markdown("<div style='margin-top:28px;'></div>", unsafe_allow_html=True)
+                    if st.button("🚀 Fetch GA4 Data", type="primary", use_container_width=True, key="btn_fetch_ga4_inline_now"):
+                        target_ga4_id = None
+                        for p in ga4_props:
+                            if p["label"] == sel_p:
+                                target_ga4_id = p["id"]
+                                break
+                        if target_ga4_id:
+                            with st.spinner("Querying GA4 API for live landing page metrics..."):
+                                c_start, c_end, p_start, p_end = get_date_bounds("Last 28 Days")
+                                live_dict = fetch_live_ga4_datasets(active_creds, target_ga4_id, c_start, c_end, p_start, p_end)
+                                live_df = fetch_comprehensive_ga4_url_metrics(active_creds, target_ga4_id, c_start, c_end, p_start, p_end)
+                                st.session_state["ga4_cached_data"] = live_dict
+                                if "master_dataset" in st.session_state and isinstance(st.session_state["master_dataset"], dict):
+                                    st.session_state["master_dataset"]["ga4"] = live_df
+                                    st.session_state["master_dataset"]["property_ga4"] = target_ga4_id
+                                st.toast("✅ GA4 data successfully synchronized!", icon="📊")
+                                st.rerun()
+            else:
+                st.info("💡 No GA4 properties detected under this Google Account. If your GA4 is under another email, switch accounts in Master Control or upload a GA4 export file.")
+        else:
+            st.info("💡 Please connect your Google Account in the Master Control Bar above to load live GA4 data.")
+
+    # Prepare datasets
+    queries_df = master_data.get("queries", pd.DataFrame())
+    pages_df = master_data.get("pages", pd.DataFrame())
+    ga4_df = master_data.get("ga4", pd.DataFrame())
+
+    if (queries_df is None or queries_df.empty) and (ga4_df is None or ga4_df.empty) and not has_live_ga4:
+        st.markdown(
+            '<div style="background: rgba(11, 20, 38, 0.6); border: 1px dashed rgba(45, 212, 191, 0.35); border-radius: 16px; padding: 2.8rem 2rem; text-align: center; margin-top: 1.5rem;">'
+            '<div style="font-size: 3rem; margin-bottom: 0.8rem;">📊</div>'
+            '<h3 style="color: #FFFFFF; font-weight: 800; margin-bottom: 0.5rem; font-family: \'Space Grotesk\', sans-serif;">Awaiting GA4 Data</h3>'
+            '<p style="color: #94A3B8; font-size: 0.95rem; max-width: 600px; margin: 0 auto; line-height: 1.6;">'
+            'Connect your GA4 property above or upload a GA4 export to view full post-click behavior, conversions, read times, and AI search referrals.'
+            '</p></div>',
+            unsafe_allow_html=True
+        )
+        return
+
+    # Build enriched datasets
+    with st.spinner("Analyzing GA4 behavioral engagement and landing page performance..."):
+        enriched_queries, enriched_pages, unified_urls = enrich_queries_and_pages_with_ga4(
+            queries_df=queries_df if queries_df is not None else pd.DataFrame(),
+            pages_df=pages_df if pages_df is not None else pd.DataFrame(),
+            ga4_datasets=ga4_data if ga4_data else {},
+            base_domain=base_domain
+        )
+
+    # 1. TOP GA4 KPI METRICS HUD
+    org_landing = ga4_data.get("organic_landing", pd.DataFrame()) if ga4_data else pd.DataFrame()
+    if not org_landing.empty and "sessions" in org_landing.columns:
+        tot_sessions = int(org_landing["sessions"].sum())
+        tot_users = int(org_landing["totalUsers"].sum()) if "totalUsers" in org_landing.columns else int(tot_sessions * 0.85)
+        avg_eng_rate = float(org_landing["engagementRate"].mean()) if "engagementRate" in org_landing.columns else 0.0
+        avg_time_sec = float(org_landing["avg_engagement_time_sec"].mean()) if "avg_engagement_time_sec" in org_landing.columns else 0.0
+        tot_conversions = int(org_landing["conversions"].sum()) if "conversions" in org_landing.columns else 0
+    elif not unified_urls.empty and "sessions" in unified_urls.columns:
+        tot_sessions = int(unified_urls["sessions"].sum())
+        tot_users = int(tot_sessions * 0.85)
+        avg_eng_rate = float(unified_urls["engagement_rate"].mean()) if "engagement_rate" in unified_urls.columns else 0.0
+        avg_time_sec = 60.0
+        tot_conversions = int(unified_urls["conversions"].sum()) if "conversions" in unified_urls.columns else 0
+    else:
+        tot_sessions = 0
+        tot_users = 0
+        avg_eng_rate = 0.0
+        avg_time_sec = 0.0
+        tot_conversions = 0
+
+    time_str = format_read_time(avg_time_sec)
+
+    kpi_ga4_html = (
+        '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 1.6rem;">'
+        '<div class="kpi-card-hud">'
+        '<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">'
+        '<div style="font-size: 1.25rem;">📊</div><span class="kpi-badge kpi-badge-teal">Post-Click</span></div>'
+        '<div class="kpi-label">TOTAL GA4 SESSIONS</div>'
+        f'<div class="kpi-value" style="color: #2DD4BF; text-shadow: 0 0 20px rgba(45, 212, 191, 0.45);">{tot_sessions:,}</div>'
+        '<div class="kpi-line-bg"><div class="kpi-line-fill" style="width: 75%; background: #2DD4BF; box-shadow: 0 0 10px #2DD4BF;"></div></div></div>'
+        '<div class="kpi-card-hud">'
+        '<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">'
+        '<div style="font-size: 1.25rem;">👥</div><span class="kpi-badge kpi-badge-cyan">Audience</span></div>'
+        '<div class="kpi-label">TOTAL USERS</div>'
+        f'<div class="kpi-value" style="color: #00F0FF; text-shadow: 0 0 20px rgba(0, 240, 255, 0.45);">{tot_users:,}</div>'
+        '<div class="kpi-line-bg"><div class="kpi-line-fill" style="width: 65%; background: #00F0FF; box-shadow: 0 0 10px #00F0FF;"></div></div></div>'
+        '<div class="kpi-card-hud">'
+        '<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">'
+        '<div style="font-size: 1.25rem;">⏱️</div><span class="kpi-badge kpi-badge-amber">Behavior</span></div>'
+        '<div class="kpi-label">ENGAGEMENT RATE</div>'
+        f'<div class="kpi-value" style="color: #FBBF24; text-shadow: 0 0 20px rgba(251, 191, 36, 0.45);">{avg_eng_rate*100:.1f}%</div>'
+        '<div class="kpi-line-bg"><div class="kpi-line-fill" style="width: 60%; background: #FBBF24; box-shadow: 0 0 10px #FBBF24;"></div></div></div>'
+        '<div class="kpi-card-hud">'
+        '<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">'
+        '<div style="font-size: 1.25rem;">📖</div><span class="kpi-badge kpi-badge-teal">Read Time</span></div>'
+        '<div class="kpi-label">AVG ENGAGEMENT TIME</div>'
+        f'<div class="kpi-value" style="color: #38BDF8; text-shadow: 0 0 20px rgba(56, 189, 248, 0.45);">{time_str}</div>'
+        '<div class="kpi-line-bg"><div class="kpi-line-fill" style="width: 50%; background: #38BDF8; box-shadow: 0 0 10px #38BDF8;"></div></div></div>'
+        '<div class="kpi-card-hud">'
+        '<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">'
+        '<div style="font-size: 1.25rem;">🎯</div><span class="kpi-badge kpi-badge-green">Outcomes</span></div>'
+        '<div class="kpi-label">KEY EVENTS / CONVERSIONS</div>'
+        f'<div class="kpi-value" style="color: #34D399; text-shadow: 0 0 20px rgba(52, 211, 153, 0.45);">{tot_conversions:,}</div>'
+        '<div class="kpi-line-bg"><div class="kpi-line-fill" style="width: 55%; background: #34D399; box-shadow: 0 0 10px #34D399;"></div></div></div>'
+        '</div>'
+    )
+    st.markdown(kpi_ga4_html, unsafe_allow_html=True)
+
+    # 2. GA4 SPECIALIZED MODULE TABS
+    g_sub1, g_sub2, g_sub3, g_sub4, g_sub5 = st.tabs([
+        "📊 Organic Landing Pages",
+        "📱 Mobile vs Desktop UX",
+        "🤖 AI Search Traffic Tracker",
+        "💰 Money Pages vs Leaks",
+        "📈 30-Day Trend Radar"
+    ])
+
+    with g_sub1:
+        render_ga4_landing_health_tab(unified_urls, ga4_data if ga4_data else {}, base_domain)
+
+    with g_sub2:
+        render_mobile_desktop_tab(ga4_data if ga4_data else {}, unified_urls, base_domain)
+
+    with g_sub3:
+        render_ai_search_traffic_tab(ga4_data if ga4_data else {}, unified_urls, base_domain)
+
+    with g_sub4:
+        render_money_pages_vs_leaks_tab(unified_urls, ga4_data if ga4_data else {}, base_domain)
+
+    with g_sub5:
+        render_trend_radar_tab(unified_urls, ga4_data if ga4_data else {}, base_domain)
 
 
 def _render_unified_opportunity_modules():
