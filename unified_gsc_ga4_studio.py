@@ -898,21 +898,7 @@ def _render_data_ingestion_options(active_creds, client_id, client_secret, redir
                 )
             else:
                 if st.button("🔗 Connect Google Account", type="primary", use_container_width=True, key="hud_btn_connect_google"):
-                    st.info("💡 Enter your Google OAuth Client ID & Secret below (or configure in Streamlit Secrets) to connect.")
-
-            with st.expander("⚙️ Configure Google OAuth Credentials", expanded=(not client_id or not client_secret)):
-                ui_cid = st.text_input("Client ID", value=client_id, placeholder="xxxx.apps.googleusercontent.com", key="hud_oauth_cid")
-                ui_csec = st.text_input("Client Secret", value=client_secret, type="password", placeholder="GOCSPX-xxxx", key="hud_oauth_csec")
-                ui_ruri = st.text_input("Authorized Redirect URI", value=redirect_uri, key="hud_oauth_ruri")
-                if ui_cid:
-                    st.session_state["oauth_custom_client_id"] = ui_cid.strip()
-                    client_id = ui_cid.strip()
-                if ui_csec:
-                    st.session_state["oauth_custom_client_secret"] = ui_csec.strip()
-                    client_secret = ui_csec.strip()
-                if ui_ruri:
-                    st.session_state["oauth_custom_redirect_uri"] = ui_ruri.strip()
-                    redirect_uri = ui_ruri.strip()
+                    st.info("💡 Initializing Google OAuth connection...")
 
     with tab_upload:
         uploaded_files = st.file_uploader(

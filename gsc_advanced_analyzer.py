@@ -1178,21 +1178,6 @@ def render_advance_gsc_analysis_page(standalone_header: bool = True, show_connec
                     </div>
                     """, unsafe_allow_html=True)
 
-                    # OAuth Configuration Expander
-                    with st.expander("⚙️ Configure Google OAuth Credentials", expanded=(not client_id or not client_secret)):
-                        ui_cid = st.text_input("Client ID", value=client_id, placeholder="xxxx.apps.googleusercontent.com", key="gsc_oauth_cid")
-                        ui_csec = st.text_input("Client Secret", value=client_secret, type="password", placeholder="GOCSPX-xxxx", key="gsc_oauth_csec")
-                        ui_ruri = st.text_input("Authorized Redirect URI", value=redirect_uri, key="gsc_oauth_ruri")
-                        if ui_cid:
-                            st.session_state["oauth_custom_client_id"] = ui_cid.strip()
-                            client_id = ui_cid.strip()
-                        if ui_csec:
-                            st.session_state["oauth_custom_client_secret"] = ui_csec.strip()
-                            client_secret = ui_csec.strip()
-                        if ui_ruri:
-                            st.session_state["oauth_custom_redirect_uri"] = ui_ruri.strip()
-                            redirect_uri = ui_ruri.strip()
-
                     if client_id and client_secret and create_oauth_flow:
                         try:
                             flow = create_oauth_flow(client_id, client_secret, redirect_uri)

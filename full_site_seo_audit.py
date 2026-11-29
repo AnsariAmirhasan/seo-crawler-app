@@ -373,10 +373,11 @@ def get_oauth_config() -> tuple[str, str, str]:
             sec = st.secrets["google_oauth"]
     except Exception:
         sec = {}
-    client_id = sec.get("client_id", "") or st.session_state.get("oauth_custom_client_id", "")
-    client_secret = sec.get("client_secret", "") or st.session_state.get("oauth_custom_client_secret", "")
+    client_id = sec.get("client_id", "") or os.environ.get("GOOGLE_CLIENT_ID", "") or st.session_state.get("oauth_custom_client_id", "")
+    client_secret = sec.get("client_secret", "") or os.environ.get("GOOGLE_CLIENT_SECRET", "") or st.session_state.get("oauth_custom_client_secret", "")
     redirect_uri = (
         sec.get("redirect_uri", "") or 
+        os.environ.get("GOOGLE_REDIRECT_URI", "") or 
         st.session_state.get("oauth_custom_redirect_uri", "") or 
         "https://seo-crawler-app-amirs-spider.streamlit.app/"
     )
