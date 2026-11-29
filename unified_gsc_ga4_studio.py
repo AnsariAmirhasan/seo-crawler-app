@@ -993,170 +993,89 @@ def render_unified_master_control_hud():
     )
     st.markdown(hud_card_html, unsafe_allow_html=True)
 
-    col_data_hud, col_ai_hud = st.columns([1.6, 1.4], gap="medium")
+    st.markdown(
+        '<div style="font-family: \'Space Grotesk\', sans-serif; font-weight: 700; color: #38BDF8; font-size: 0.95rem; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">'
+        '<span>🌐</span> Global Data Engine (Search Console & GA4)'
+        '</div>',
+        unsafe_allow_html=True
+    )
 
-    # --------------------------------------------------------------------------
-    # LEFT COLUMN: GLOBAL DATA SOURCE & GOOGLE CONNECT
-    # --------------------------------------------------------------------------
-    with col_data_hud:
-        st.markdown(
-            '<div style="font-family: \'Space Grotesk\', sans-serif; font-weight: 700; color: #38BDF8; font-size: 0.95rem; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">'
-            '<span>🌐</span> 1. Global Data Engine (Search Console & GA4)'
-            '</div>',
-            unsafe_allow_html=True
-        )
+    if is_active:
+        master_data = st.session_state.get("master_dataset", {})
+        q_cnt = len(master_data.get("queries", pd.DataFrame()))
+        p_cnt = len(master_data.get("pages", pd.DataFrame()))
+        prop_name = master_data.get("property_gsc", "Active Dataset")
+        is_mock = master_data.get("is_mock", False)
 
-        if is_active:
-            master_data = st.session_state.get("master_dataset", {})
-            q_cnt = len(master_data.get("queries", pd.DataFrame()))
-            p_cnt = len(master_data.get("pages", pd.DataFrame()))
-            prop_name = master_data.get("property_gsc", "Active Dataset")
-            is_mock = master_data.get("is_mock", False)
-
-            if is_mock:
-                st.markdown(f"""
-                <div style="background: rgba(234, 179, 8, 0.12); border: 1px solid rgba(234, 179, 8, 0.4); border-radius: 12px; padding: 12px 16px; margin-bottom: 10px;">
-                    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
-                        <div>
-                            <div style="color: #FACC15; font-weight: 800; font-size: 0.98rem; font-family: 'Space Grotesk', sans-serif;">
-                                🧪 Preview Mode: Sample Demo Dataset
-                            </div>
-                            <div style="color: #94A3B8; font-size: 0.8rem; font-family: 'JetBrains Mono', monospace;">
-                                {q_cnt:,} Queries • {p_cnt:,} URLs • Temporary Demo Store
-                            </div>
-                        </div>
-                        <span style="background: rgba(234, 179, 8, 0.2); color: #FDE047; border: 1px solid rgba(234, 179, 8, 0.4); font-size: 0.72rem; padding: 2px 8px; border-radius: 9999px; font-weight: 700; font-family: 'JetBrains Mono', monospace;">
-                            PREVIEW MODE
-                        </span>
-                    </div>
-                </div>
-                """, unsafe_allow_html=True)
-
-                c_act1, c_act2 = st.columns([1.5, 1.5])
-                with c_act1:
-                    show_reconnect = st.toggle("🔄 Connect Real Data / Upload", value=False, key="hud_toggle_reconnect")
-                with c_act2:
-                    if st.button("🧹 Exit Demo & Clear Data", type="primary", use_container_width=True, key="hud_btn_clear_demo"):
-                        for _k in [
-                            "master_dataset", "gsc_cached_data", "ga4_cached_data",
-                            "gsc_use_sample", "gsc_target_domain", "gsc_ai_action_plan",
-                            "gsc_manual_page_overrides", "is_demo_mode", "hud_toggle_reconnect"
-                        ]:
-                            st.session_state.pop(_k, None)
-                        st.toast("✅ Demo data removed!", icon="🧹")
-                        st.rerun()
-            else:
-                st.markdown(f"""
-                <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 12px; padding: 12px 16px; margin-bottom: 10px;">
-                    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
-                        <div>
-                            <div style="color: #34D399; font-weight: 800; font-size: 0.98rem; font-family: 'Space Grotesk', sans-serif;">
-                                🟢 Active: {prop_name}
-                            </div>
-                            <div style="color: #94A3B8; font-size: 0.8rem; font-family: 'JetBrains Mono', monospace;">
-                                {q_cnt:,} Queries • {p_cnt:,} URLs • Live Google API
-                            </div>
-                        </div>
-                        <span style="background: rgba(16, 185, 129, 0.2); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.4); font-size: 0.72rem; padding: 2px 8px; border-radius: 9999px; font-weight: 700; font-family: 'JetBrains Mono', monospace;">
-                            DATA LINK READY
-                        </span>
-                    </div>
-                </div>
-                """, unsafe_allow_html=True)
-
-                c_act1, c_act2 = st.columns([1.5, 1.5])
-                with c_act1:
-                    show_reconnect = st.toggle("🔄 Switch / Reconnect", value=False, key="hud_toggle_reconnect")
-                with c_act2:
-                    if st.button("🚪 Disconnect Google", use_container_width=True, key="hud_btn_disconnect"):
-                        for _k in [
-                            "master_dataset", "gsc_cached_data", "ga4_cached_data",
-                            "gsc_use_sample", "gsc_target_domain", "gsc_ai_action_plan",
-                            "g_oauth_creds", "gsc_manual_page_overrides", "is_demo_mode", "hud_toggle_reconnect"
-                        ]:
-                            st.session_state.pop(_k, None)
-                        st.rerun()
-
-            if show_reconnect:
-                _render_data_ingestion_options(active_creds, client_id, client_secret, redirect_uri)
-
-        else:
-            _render_data_ingestion_options(active_creds, client_id, client_secret, redirect_uri)
-
-    # --------------------------------------------------------------------------
-    # RIGHT COLUMN: GLOBAL AI SETUP (ONE-TIME SETUP)
-    # --------------------------------------------------------------------------
-    with col_ai_hud:
-        st.markdown(
-            '<div style="font-family: \'Space Grotesk\', sans-serif; font-weight: 700; color: #A78BFA; font-size: 0.95rem; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">'
-            '<span>🤖</span> 2. Global AI SEO Intelligence (One-Time Setup)'
-            '</div>',
-            unsafe_allow_html=True
-        )
-
-        global_ai_key = st.session_state.get("global_ai_api_key", "").strip() or st.session_state.get("api_key_Google Gemini", "").strip() or st.session_state.get("api_key_ChatGPT (OpenAI)", "").strip() or st.session_state.get("api_key_Claude (Anthropic)", "").strip()
-        saved_provider = st.session_state.get("global_ai_provider", "Google Gemini")
-        saved_model = st.session_state.get("global_ai_model", "gemini-3.7-flash")
-
-        c_a1, c_a2 = st.columns([1.1, 1.4])
-        with c_a1:
-            global_provider = st.selectbox(
-                "AI Provider",
-                options=["Google Gemini", "ChatGPT (OpenAI)", "Claude (Anthropic)"],
-                index=["Google Gemini", "ChatGPT (OpenAI)", "Claude (Anthropic)"].index(saved_provider) if saved_provider in ["Google Gemini", "ChatGPT (OpenAI)", "Claude (Anthropic)"] else 0,
-                key="global_hud_provider"
-            )
-        with c_a2:
-            if global_provider == "Google Gemini":
-                m_opts = ["gemini-3.7-flash", "gemini-3.5-flash", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-4-argon", "Custom Model"]
-            elif global_provider == "ChatGPT (OpenAI)":
-                m_opts = ["gpt-4o-mini", "gpt-4o", "gpt-4.1", "o3-mini", "Custom Model"]
-            else:
-                m_opts = ["claude-3-5-sonnet-20241022", "claude-3-7-sonnet-20250219", "claude-3-5-haiku-20241022", "Custom Model"]
-
-            sel_model_choice = st.selectbox(
-                "Model",
-                options=m_opts,
-                index=m_opts.index(saved_model) if saved_model in m_opts else 0,
-                key="global_hud_model_choice"
-            )
-            if sel_model_choice == "Custom Model":
-                global_model = st.text_input("Model Name", value=saved_model, key="global_hud_custom_m").strip()
-            else:
-                global_model = sel_model_choice
-
-        key_label = "Google Gemini API Key (Free)" if global_provider == "Google Gemini" else f"{global_provider} API Key"
-        key_placeholder = "Paste Gemini API key (AIzaSy...)" if global_provider == "Google Gemini" else "Paste API key..."
-        input_key = st.text_input(
-            key_label,
-            value=global_ai_key,
-            type="password",
-            placeholder=key_placeholder,
-            key="global_hud_api_key_input",
-            help="Configured once here, this key powers all 15 SEO tabs, AI Action Plans, Keyword Mapper, and Silo Architect."
-        )
-
-        if input_key:
-            st.session_state["global_ai_api_key"] = input_key.strip()
-            st.session_state["global_ai_provider"] = global_provider
-            st.session_state["global_ai_model"] = global_model
-            st.session_state[f"api_key_{global_provider}"] = input_key.strip()
-
-        if st.session_state.get("global_ai_api_key"):
+        if is_mock:
             st.markdown(f"""
-            <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 8px; padding: 6px 12px; margin-top: 4px; display: flex; align-items: center; justify-content: space-between;">
-                <span style="color: #34D399; font-size: 0.78rem; font-weight: 700; font-family: 'JetBrains Mono', monospace;">
-                    🟢 AI READY: {global_provider} ({global_model})
-                </span>
-                <span style="color: #94A3B8; font-size: 0.72rem;">Shared across all tabs</span>
+            <div style="background: rgba(234, 179, 8, 0.12); border: 1px solid rgba(234, 179, 8, 0.4); border-radius: 12px; padding: 12px 16px; margin-bottom: 10px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
+                    <div>
+                        <div style="color: #FACC15; font-weight: 800; font-size: 0.98rem; font-family: 'Space Grotesk', sans-serif;">
+                            🧪 Preview Mode: Sample Demo Dataset
+                        </div>
+                        <div style="color: #94A3B8; font-size: 0.8rem; font-family: 'JetBrains Mono', monospace;">
+                            {q_cnt:,} Queries • {p_cnt:,} URLs • Temporary Demo Store
+                        </div>
+                    </div>
+                    <span style="background: rgba(234, 179, 8, 0.2); color: #FDE047; border: 1px solid rgba(234, 179, 8, 0.4); font-size: 0.72rem; padding: 2px 8px; border-radius: 9999px; font-weight: 700; font-family: 'JetBrains Mono', monospace;">
+                        PREVIEW MODE
+                    </span>
+                </div>
             </div>
             """, unsafe_allow_html=True)
+
+            c_act1, c_act2 = st.columns([1.5, 1.5])
+            with c_act1:
+                show_reconnect = st.toggle("🔄 Connect Real Data / Upload", value=False, key="hud_toggle_reconnect")
+            with c_act2:
+                if st.button("🧹 Exit Demo & Clear Data", type="primary", use_container_width=True, key="hud_btn_clear_demo"):
+                    for _k in [
+                        "master_dataset", "gsc_cached_data", "ga4_cached_data",
+                        "gsc_use_sample", "gsc_target_domain", "gsc_ai_action_plan",
+                        "gsc_manual_page_overrides", "is_demo_mode", "hud_toggle_reconnect"
+                    ]:
+                        st.session_state.pop(_k, None)
+                    st.toast("✅ Demo data removed!", icon="🧹")
+                    st.rerun()
         else:
-            if global_provider == "Google Gemini":
-                st.markdown(
-                    '<div style="font-size:0.75rem; margin-top:3px;"><a href="https://aistudio.google.com/apikey" target="_blank" style="color:#38BDF8; text-decoration:none;">Get free key from Google AI Studio →</a></div>',
-                    unsafe_allow_html=True
-                )
+            st.markdown(f"""
+            <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 12px; padding: 12px 16px; margin-bottom: 10px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
+                    <div>
+                        <div style="color: #34D399; font-weight: 800; font-size: 0.98rem; font-family: 'Space Grotesk', sans-serif;">
+                            🟢 Active: {prop_name}
+                        </div>
+                        <div style="color: #94A3B8; font-size: 0.8rem; font-family: 'JetBrains Mono', monospace;">
+                            {q_cnt:,} Queries • {p_cnt:,} URLs • Live Google API
+                        </div>
+                    </div>
+                    <span style="background: rgba(16, 185, 129, 0.2); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.4); font-size: 0.72rem; padding: 2px 8px; border-radius: 9999px; font-weight: 700; font-family: 'JetBrains Mono', monospace;">
+                        DATA LINK READY
+                    </span>
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
+
+            c_act1, c_act2 = st.columns([1.5, 1.5])
+            with c_act1:
+                show_reconnect = st.toggle("🔄 Switch / Reconnect", value=False, key="hud_toggle_reconnect")
+            with c_act2:
+                if st.button("🚪 Disconnect Google", use_container_width=True, key="hud_btn_disconnect"):
+                    for _k in [
+                        "master_dataset", "gsc_cached_data", "ga4_cached_data",
+                        "gsc_use_sample", "gsc_target_domain", "gsc_ai_action_plan",
+                        "g_oauth_creds", "gsc_manual_page_overrides", "is_demo_mode", "hud_toggle_reconnect"
+                    ]:
+                        st.session_state.pop(_k, None)
+                    st.rerun()
+
+        if show_reconnect:
+            _render_data_ingestion_options(active_creds, client_id, client_secret, redirect_uri)
+
+    else:
+        _render_data_ingestion_options(active_creds, client_id, client_secret, redirect_uri)
 
     st.markdown("</div>", unsafe_allow_html=True)
 
